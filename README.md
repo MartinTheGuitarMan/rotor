@@ -45,7 +45,7 @@ The model gets the numbers, the machine's name and your note about it. It never 
 
 ## How well does it work?
 
-Tested on 68 ten-second recordings of a real two-cylinder diesel generator. Each one was compared with healthy recordings from other runs.
+Tested on 68 ten-second clips, cut from 17 recordings of a real two-cylinder diesel generator, all made on the same day. Each clip was compared with healthy clips from other recordings. The clips were also used while building the rules, so this is not a blind test.
 
 | Condition | Clips | Normal | Slightly unusual | Outside normal |
 |---|---|---|---|---|
