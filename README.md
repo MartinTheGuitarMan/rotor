@@ -1,0 +1,94 @@
+# Rotor
+
+Hold your phone next to a machine for ten seconds. Rotor tells you if it still sounds like itself.
+
+![Rotor on a phone](screenshot.png)
+
+It records sound with the microphone, or vibration with the motion sensor, and compares it with earlier recordings of the same machine when it was healthy. Fixed rules decide. If you want, an AI explains the result.
+
+No account, no installation, no libraries. The sound never leaves the phone.
+
+## Try it
+
+You need the page on an https address, because phones only open the microphone there.
+
+Open **https://martintheguitarman.github.io/rotor/** in Safari or Chrome on the phone. Or run your own copy:
+
+1. Fork this repo.
+2. In your fork, go to Settings, then Pages, and choose "Deploy from a branch", `main`, `/ (root)`.
+3. Open the address it gives you in Safari or Chrome on the phone.
+
+It keeps working offline after the first visit.
+
+Then:
+
+1. Add a machine and record it while it runs well. Save at least 3 healthy recordings. 10 from different days is better.
+2. Come back later and record again. Same phone, same spot, same speed and load.
+3. Green means nothing to report, amber means record again, red means go and look.
+
+## AI, if you want it
+
+Rotor works without AI. When something is off, it always shows a few fixed things to check first. A model can add an explanation in two ways:
+
+- **Ask an AI app.** Hands the question to an app on your phone, or copies it. No setup.
+- **Explain.** Gets the answer on the page from a model you run yourself, or any server that speaks the OpenAI chat format.
+
+For a local model, start LM Studio, Ollama or llama-server, then:
+
+```
+python3 serve.py --ai http://localhost:1234/v1
+```
+
+Open http://localhost:8000 and the page finds the model by itself. Python is all you need. To reach it from your phone you need https in front, for example with `tailscale serve 8000`.
+
+The model gets the numbers, the machine's name and your note about it. It never gets the sound, and it never changes the verdict.
+
+## How well does it work?
+
+Tested on 68 ten-second recordings of a real two-cylinder diesel generator. Each one was compared with healthy recordings from other runs.
+
+| Condition | Clips | Normal | Slightly unusual | Outside normal |
+|---|---|---|---|---|
+| Healthy | 20 | 16 | 1 | 3 |
+| Air filter 50% clogged | 8 | **8** | 0 | 0 |
+| Air filter 75% clogged | 8 | 0 | 4 | 4 |
+| Air filter 85% clogged | 8 | 0 | 4 | 4 |
+| No fuel to left cylinder | 12 | 0 | 3 | 9 |
+| No fuel to right cylinder | 12 | 0 | 2 | 10 |
+
+- It missed the half-clogged filter every time.
+- 4 of 20 healthy clips were flagged. All four came from the first run of the day.
+- With one healthy clip per run instead of four, it missed 9 of the 12 clips from the left cylinder. More healthy recordings matter more than anything else.
+
+This is one engine, one place, and a proper measuring setup, not a phone. Your pump may disagree.
+
+Run the same exam yourself with `node bench/bench.js`, and the small tests with `node --test`.
+
+## What it can't do
+
+- It says that something changed, not what is broken. It is a screening tool, not a safety device.
+- Phone vibration is limited to about 60 readings a second, so nothing above roughly 30 Hz (1,800 rpm). Bearings and gears need a real accelerometer.
+- Sound levels are not calibrated decibels.
+- Recordings are kept as numbers in your browser, which can clear its storage. Make backups.
+
+## Change it
+
+| File | What it does |
+|---|---|
+| `core.js` | Measuring and the verdict. The rules are explained at the top. |
+| `app.js` | The page. Your own know-how goes in `hints()`. |
+| `ai.js` | The plug for the model, and the question it gets. |
+| `serve.py` | Local server with a model behind it. |
+| `bench/` | The exam. Run it before and after you change a rule. |
+
+When you change a file, also change the version in `sw.js`.
+
+## Credits
+
+Idea and direction by Martin Johansson. Code written with Claude.
+
+The recordings in `bench/` are cut from the sound in [DG-VAF](https://doi.org/10.5281/zenodo.25487279) by Mahdi Goodarzi, Abdollah Abbasi, Mohammad Asgari and Mahdieh Haddadi, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cut into ten-second clips and stored as 16-bit numbers.
+
+The fonts are Barlow and Barlow Semi Condensed, under the SIL Open Font License (`fonts/OFL.txt`).
+
+Everything else is under the MIT license.

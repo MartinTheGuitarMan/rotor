@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rotor</title>
+    <meta
+      name="description"
+      content="Is this machine still sounding like itself? A sound and vibration check for your phone."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon.png" />
+    <meta name="theme-color" content="#0d1d1b" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Rotor</h1>
+        <select id="machine" aria-label="Machine"></select
+        ><button id="add">New</button>
+      </header>
+      <form id="newform" class="row" hidden style="padding-bottom: 12px">
+        <input
+          type="text"
+          id="newname"
+          maxlength="60"
+          placeholder="Name, such as Workshop grinder"
+          aria-label="Name of the new machine"
+          style="flex: 1 1 200px"
+        /><button>Add</button>
+      </form>
+      <section id="console" aria-label="Instrument">
+        <svg id="dial" viewBox="0 0 360 360" aria-hidden="true">
+          <defs>
+            <radialGradient id="fc" cx="50%" cy="38%" r="70%">
+              <stop offset="0" stop-color="#fffaea" />
+              <stop offset=".7" stop-color="#efe5c9" />
+              <stop offset="1" stop-color="#cdbf9b" />
+            </radialGradient>
+            <linearGradient id="bz" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d9b56a" />
+              <stop offset=".5" stop-color="#8a6a30" />
+              <stop offset="1" stop-color="#c79f55" />
+            </linearGradient>
+          </defs>
+          <circle cx="180" cy="180" r="177" fill="url(#bz)" />
+          <circle cx="180" cy="180" r="165" fill="#0a1514" />
+          <circle cx="180" cy="180" r="160" fill="url(#fc)" />
+          <g class="z">
+            <path d="M54.4 252.5A145 145 0 0 1 180.0 35.0" fill="none" stroke="#2f8f5b" stroke-width="13" />
+            <path d="M180.0 35.0A145 145 0 0 1 274.7 70.2" fill="none" stroke="#e0a020" stroke-width="13" />
+            <path d="M274.7 70.2A145 145 0 0 1 305.6 252.5" fill="none" stroke="#c8321f" stroke-width="13" />
+          </g>
+          <path d="M61.4 248.5L74.3 241.0" stroke="#1c1a16" stroke-width="3" />
+          <path d="M53.0 231.3L60.4 228.3" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M47.1 213.1L54.8 211.2" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M43.8 194.3L51.7 193.5" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M43.1 175.2L51.1 175.5" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M45.1 156.2L59.9 158.8" stroke="#1c1a16" stroke-width="3" />
+          <path d="M49.7 137.7L57.3 140.1" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M56.9 119.9L64.1 123.5" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M66.4 103.4L73.1 107.9" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M78.2 88.3L84.1 93.7" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M91.9 75.1L101.6 86.5" stroke="#1c1a16" stroke-width="3" />
+          <path d="M107.4 63.8L111.6 70.6" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M124.3 54.8L127.5 62.2" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M142.2 48.3L144.4 56.0" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M160.9 44.3L162.0 52.3" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M180.0 43.0L180.0 58.0" stroke="#1c1a16" stroke-width="3" />
+          <path d="M199.1 44.3L198.0 52.3" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M217.8 48.3L215.6 56.0" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M235.7 54.8L232.5 62.2" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M252.6 63.8L248.4 70.6" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M268.1 75.1L258.4 86.5" stroke="#1c1a16" stroke-width="3" />
+          <path d="M281.8 88.3L275.9 93.7" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M293.6 103.4L286.9 107.9" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M303.1 119.9L295.9 123.5" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M310.3 137.7L302.7 140.1" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M314.9 156.2L300.1 158.8" stroke="#1c1a16" stroke-width="3" />
+          <path d="M316.9 175.2L308.9 175.5" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M316.2 194.3L308.3 193.5" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M312.9 213.1L305.2 211.2" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M307.0 231.3L299.6 228.3" stroke="#1c1a16" stroke-width="1.4" />
+          <path d="M298.6 248.5L285.7 241.0" stroke="#1c1a16" stroke-width="3" />
+          <g class="lb z">
+            <text x="102" y="144">Normal</text>
+            <text x="213" y="95">Unusual</text>
+            <text x="263" y="173">Outside</text>
+          </g>
+          <g class="lb q">
+            <text x="90" y="168">Quiet</text>
+            <text x="270" y="168">Loud</text>
+          </g>
+          <text id="big" x="180" y="272">–</text>
+          <text id="bigs" x="180" y="294">beats a minute</text>
+          <g id="needle"><path d="M176 206L178.6 48L181.4 48L184 206Z" fill="#b3200f" /></g>
+          <circle cx="180" cy="180" r="15" fill="#1c1a16" />
+          <circle cx="180" cy="180" r="5" fill="#c79f55" />
+          <path d="M62 120A132 132 0 0 1 230 52A190 190 0 0 0 62 120Z" fill="#fff" opacity=".22" />
+        </svg>
+        <div class="sign">
+          <span id="lamp" aria-hidden="true"></span>
+          <div id="verdict" role="status"></div>
+        </div>
+        <div class="ctl">
+          <button id="rec">Record</button>
+          <div class="row">
+            <div class="seg" role="group" aria-label="Sensor">
+              <button id="kS" aria-pressed="true">Sound</button
+              ><button id="kV" aria-pressed="false">Vibration</button>
+            </div>
+            <div class="seg" role="group" aria-label="Recording length">
+              <button data-s="10" aria-pressed="true">10 s</button
+              ><button data-s="20" aria-pressed="false">20 s</button
+              ><button data-s="30" aria-pressed="false">30 s</button>
+            </div>
+          </div>
+          <p id="msg" class="dim" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <section id="check">
+        <ul id="why"></ul>
+        <h2 id="firsth" hidden>Check first</h2>
+        <ul id="first" hidden></ul>
+        <div class="row">
+          <button id="ask" hidden>Explain</button><button id="share" hidden>Ask an AI app</button
+          ><button id="saveH">Save as healthy</button><button id="saveC">Save as check</button>
+        </div>
+        <div id="exp1" hidden>
+          <h2>What could it be?</h2>
+          <p id="ans" aria-live="polite"></p>
+          <p class="dim" id="ansn"></p>
+        </div>
+        <label id="aboutl" class="dim" for="about">About this machine, for the AI</label
+        ><input
+          type="text"
+          id="about"
+          maxlength="300"
+          placeholder="Such as: 4-stroke diesel, 2 cylinders, 1,500 rpm, no load"
+        />
+        <div class="read">
+          <div><span class="dim">Rhythm</span><b id="r1">–</b><span class="dim" id="r1s"></span></div>
+          <div><span class="dim">Strongest tone</span><b id="r2">–</b><span class="dim" id="r2s"></span></div>
+          <div><span class="dim">Level</span><b id="r3">–</b><span class="dim" id="r3s"></span></div>
+        </div>
+      </section>
+      <details id="graphs">
+        <summary>Spectrum and difference from healthy</summary>
+        <canvas id="scale" role="img" aria-label="Spectrum of the current recording"></canvas
+        ><canvas id="diff" role="img" aria-label="Difference from normal in each frequency band"></canvas>
+        <p class="dim" id="diffcap"></p>
+      </details>
+      <details id="time">
+        <summary>Over time</summary>
+        <canvas id="lev" role="img" aria-label="Level over time"></canvas
+        ><canvas id="spg" role="img" aria-label="Spectrogram, low tones at the bottom"></canvas>
+        <p class="dim" id="timecap"></p>
+        <div id="lists" class="row dim" style="gap: 6px 18px"></div>
+      </details>
+      <details>
+        <summary>Files and reports</summary>
+        <div class="row">
+          <label class="file">Open sound file<input type="file" id="open" accept="audio/*,.wav" /></label
+          ><button id="wav">Save sound file</button><button id="copy">Copy report</button>
+        </div>
+        <div id="part" class="row" hidden style="margin-top: 10px">
+          <label for="from" class="dim">Analyze 30 s from <span id="fromv">0</span> s</label
+          ><input
+            type="range"
+            id="from"
+            min="0"
+            value="0"
+            step="1"
+            style="flex: 1 1 200px; min-height: 44px; accent-color: var(--brass)"
+          />
+        </div>
+      </details>
+      <details>
+        <summary>Saved recordings: <span id="logh"></span></summary>
+        <p class="dim" id="logp"></p>
+        <ul id="log"></ul>
+        <div class="row">
+          <button id="exp">Back up all machines</button
+          ><label class="file"
+            >Restore backup<input type="file" id="imp" accept=".json,application/json" /></label
+          ><button id="delm">Remove this machine</button>
+        </div>
+      </details>
+      <details>
+        <summary>AI, optional: <span id="aistate">not connected</span></summary>
+        <p class="dim">
+          The rules decide with or without it. A model only explains the result. It gets the numbers, the
+          machine's name and your note, never the sound.
+        </p>
+        <p class="dim">
+          "Ask an AI app" needs no setup: it hands the question to an app on your phone. To get the answer on
+          this page, connect a server that speaks the OpenAI format, such as LM Studio, Ollama or
+          llama-server.
+        </p>
+        <form id="aiform" class="stack">
+          <label
+            >Address<input
+              type="text"
+              id="aiaddr"
+              required
+              placeholder="http://localhost:1234/v1"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+          /></label>
+          <label
+            >Model, or leave empty for the first one<input
+              type="text"
+              id="aimodel"
+              list="ailist"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false" /></label
+          ><datalist id="ailist"></datalist>
+          <label
+            >Key, if the server wants one. It is not saved.<input
+              type="password"
+              id="aikey"
+              autocomplete="off"
+          /></label>
+          <div class="row">
+            <button>Connect</button><button type="button" id="aioff" hidden>Disconnect</button>
+          </div>
+          <p id="ainote" class="dim" role="status"></p>
+        </form>
+      </details>
+      <details>
+        <summary>How to get a fair comparison</summary>
+        <p>
+          Same phone, same spot, same distance, same running speed and load. Take the case off. Save at least
+          3 healthy recordings, preferably 10 from different days, before you trust the verdict.
+        </p>
+        <p>
+          For vibration, hold the phone flat and firmly against a solid part of the housing. Keep fingers,
+          sleeves and phone away from moving parts. Don't strap a phone to a machine that shakes hard, since
+          that can damage the camera.
+        </p>
+      </details>
+      <details>
+        <summary>What it can't do</summary>
+        <p>
+          Rotor says that something changed, not what is broken. It is a screening tool, not a safety device.
+        </p>
+        <p>
+          Vibration in a browser is limited to about 60 readings a second, so nothing above roughly 30 Hz
+          (1,800 rpm) can be measured, and faster vibration can show up as a false slow one. Bearings and
+          gears need a real accelerometer.
+        </p>
+        <p>
+          Sound levels are relative to this phone, not calibrated decibels. Many phones hear little below 50
+          Hz.
+        </p>
+        <p>If you use an AI, its answer is a list of guesses to check, not a diagnosis.</p>
+        <p>
+          Only numbers are saved, in this browser. The sound itself is dropped unless you save the file. A
+          browser can clear its storage, so make backups.
+        </p>
+      </details>
+    </main>
+    <script src="core.js"></script>
+    <script src="ai.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
