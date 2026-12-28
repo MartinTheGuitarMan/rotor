@@ -384,6 +384,7 @@ function render() {
           : c.state === 'in'
             ? [`Every band and the rhythm are within what ${c.n} healthy recordings show.`]
             : words(c);
+      if (c.state === 'in') l.push('Nothing unusual noticed. That is not proof that it is healthy.');
       if (c.state === 'edge') l.push('One band alone can be chance. Record again before you act.');
       if (Math.abs(c.level) > 6)
         l.push(

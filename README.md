@@ -24,7 +24,7 @@ Then:
 
 1. Add a machine and record it while it runs well. Save at least 3 healthy recordings. 10 from different days is better.
 2. Come back later and record again. Same phone, same spot, same speed and load.
-3. Green means nothing to report, amber means record again, red means go and look.
+3. Green means nothing unusual was noticed, which is not proof that the machine is healthy. Amber means record again, red means go and look.
 
 ## AI, if you want it
 
@@ -66,7 +66,8 @@ Run the same exam yourself with `node bench/bench.js`, and the small tests with 
 
 ## What it can't do
 
-- It says that something changed, not what is broken. It is a screening tool, not a safety device.
+- It says that something changed, not what is broken. It is a screening tool, not a safety device. Don't use it for safety or critical decisions.
+- An ordinary phone is not allowed in a hazardous (Ex) area. Rotor doesn't change that.
 - Phone vibration is limited to about 60 readings a second, so nothing above roughly 30 Hz (1,800 rpm). Bearings and gears need a real accelerometer.
 - Sound levels are not calibrated decibels.
 - Recordings are kept as numbers in your browser, which can clear its storage. Make backups.
