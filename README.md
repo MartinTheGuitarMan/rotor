@@ -67,7 +67,6 @@ Run the same exam yourself with `node bench/bench.js`, and the small tests with 
 ## What it can't do
 
 - It says that something changed, not what is broken. It is a screening tool, not a safety device. Don't use it for safety or critical decisions.
-- An ordinary phone is not allowed in a hazardous (Ex) area. Rotor doesn't change that.
 - Phone vibration is limited to about 60 readings a second, so nothing above roughly 30 Hz (1,800 rpm). Bearings and gears need a real accelerometer.
 - Sound levels are not calibrated decibels.
 - Recordings are kept as numbers in your browser, which can clear its storage. Make backups.
