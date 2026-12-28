@@ -476,3 +476,38 @@ details[open] {
   font-weight: 600;
   text-align: center;
 }
+
+#check[data-next='healthy'] #saveH,
+#check[data-next='check'] #saveC {
+  background: var(--ink);
+  color: var(--deep);
+  order: -1;
+}
+#check[data-next='check'] #saveH {
+  background: var(--panel);
+  color: var(--ink);
+}
+#check > .row:not(:last-child) {
+  margin-bottom: 8px;
+}
+#more details {
+  margin-left: 14px;
+}
+#more .seg {
+  max-width: 360px;
+  margin-bottom: 8px;
+}
+#more details h2 {
+  margin-top: 14px;
+}
+#label {
+  max-width: 420px;
+  height: auto;
+  border-radius: 6px;
+}
+@media (max-width: 759px) {
+  #dial {
+    width: min(100%, 250px);
+    margin: 0 auto;
+  }
+}

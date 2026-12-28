@@ -18,14 +18,23 @@ let db = { machines: [] };
 try {
   db = JSON.parse(localStorage.getItem(KEY)) || db;
 } catch {}
+let unsaved = false;
 const store = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
+    unsaved = false;
     return true;
   } catch {
+    unsaved = true;
     say('This browser would not save it. Make a backup before you close the page.');
     return false;
   }
+};
+/* A scanned label can open Rotor in a second tab. Read what the other one saved before changing anything. */
+const sync = () => {
+  try {
+    if (!unsaved) db = JSON.parse(localStorage.getItem(KEY)) || db;
+  } catch {}
 };
 const say = (t) => {
   $('msg').textContent = t;
@@ -417,12 +426,10 @@ function render() {
     $('exp1').hidden = !cur?.answer || !hot;
     $('ans').textContent = cur?.answer || '';
   }
-  $('about').readOnly = m === demo;
   if (document.activeElement !== $('about')) $('about').value = m.about || '';
   drawTime();
   $('saveH').disabled = $('saveC').disabled = !cur || mid === 'demo' || cur.saved;
   $('wav').hidden = !raw || cur.kind !== 'sound' || (mid === 'demo' && cur.sim);
-  $('logh').textContent = m.name;
   const nh = (k) => m.recs.filter((r) => r.kind === k && r.tag === 'healthy').length;
   $('logp').textContent =
     m === demo
@@ -445,7 +452,9 @@ function render() {
         const b = document.createElement('button');
         b.textContent = 'Remove';
         b.onclick = () => {
-          m.recs = m.recs.filter((q) => q !== r);
+          sync();
+          const now = M();
+          now.recs = now.recs.filter((q) => (r.id ? q.id !== r.id : q.t !== r.t));
           if (r.raw) Sounds.remove(r.id).catch(() => {});
           unpack();
           store();
@@ -459,7 +468,13 @@ function render() {
   $('notes').replaceChildren(
     ...[...new Set(m.recs.map((r) => r.note).filter(Boolean))].slice(-8).map((t) => new Option(t, t)),
   );
-  $('delm').hidden = m === demo;
+  $('saveH').hidden = $('saveC').hidden = $('mine').hidden = m === demo;
+  $('demom').hidden = m !== demo;
+  if (document.activeElement !== $('tag')) $('tag').value = m.tag || '';
+  /* Until there are three healthy ones, that is the button to press */
+  $('check').dataset.next =
+    cur && healthy().filter((r) => r.kind === cur.kind).length < 3 ? 'healthy' : 'check';
+  drawLabel();
 }
 function take(chans, fs, k, note, isSim) {
   ctl?.abort();
@@ -636,6 +651,11 @@ $('rec').onclick = async () => {
     busy = false;
     $('rec').disabled = false;
     $('rec').textContent = 'Record';
+    if (cur && !$('check').hidden)
+      $('check').scrollIntoView({
+        block: 'end',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
   }
 };
 const setKind = (k) => {
@@ -721,6 +741,7 @@ $('newform').onsubmit = (e) => {
   const n = $('newname').value.trim();
   if (!n) return;
   ctl?.abort();
+  sync();
   const m = { id: 'm' + Date.now(), name: n, recs: [] };
   db.machines.push(m);
   store();
@@ -733,6 +754,7 @@ $('newform').onsubmit = (e) => {
   say('Added. Record it while it runs well, and save as healthy.');
 };
 const save = async (tag) => {
+  sync();
   const { sim: _, saved: __, answer: ___, ...r } = cur,
     { chans, fs } = raw,
     keep = $('keep').checked;
@@ -753,13 +775,16 @@ const save = async (tag) => {
   unpack();
   render();
   if (!ok) return;
-  say('Saved.');
+  say('Saved the numbers.');
   if (!keep) return;
   try {
     await Sounds.put(r.id, r.kind === 'sound' ? wavFile(chans[0], fs) : motionFile(chans, fs));
-    r.raw = true;
+    sync();
+    const q = db.machines.flatMap((m) => m.recs).find((q) => q.id === r.id);
+    if (q) q.raw = true;
     store();
     render();
+    say('Saved on this phone, with the recording.');
   } catch {
     say('Saved the numbers, but this browser had no room for the recording itself.');
   }
@@ -798,7 +823,7 @@ const report = () => {
       ),
     ].slice(-5);
   return [
-    `Machine: ${M().name}`,
+    `Machine: ${M().name}${M().tag ? ` (${M().tag})` : ''}`,
     ...(M().about ? [`About it: ${M().about}`] : []),
     ...(cur.note || $('note').value.trim() ? [`Notes now: ${cur.note || $('note').value.trim()}`] : []),
     ...(was.length ? [`Notes on the healthy ones: ${was.join('; ')}`] : []),
@@ -930,12 +955,116 @@ $('aioff').onclick = () => {
   render();
 })();
 
-$('about').oninput = () => {
-  if (M() !== demo) {
-    M().about = $('about').value;
-    store();
+const field = (id) => () => {
+  if (M() === demo) return;
+  sync();
+  M()[id] = $(id).value.trim();
+  store();
+  drawLabel();
+};
+$('about').oninput = field('about');
+$('tag').oninput = field('tag');
+
+/* The label: a link to this page with the machine's ID and name in it */
+const link = (m) =>
+  `${location.origin}${location.pathname}#${m.tag ? 'id=' + encodeURIComponent(m.tag) + '&' : ''}n=${encodeURIComponent(m.name)}`;
+function drawLabel() {
+  const c = $('label'),
+    m = M();
+  if (m === demo || !c.clientWidth) return;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#000';
+  g.textBaseline = 'alphabetic';
+  let q;
+  $('labn').textContent = '';
+  $('labs').disabled = $('labd').disabled = false;
+  try {
+    q = qr(link(m));
+  } catch (e) {
+    $('labn').textContent = e.message;
+    $('labs').disabled = $('labd').disabled = true;
+    return;
+  }
+  const S = Math.floor(480 / (q.length + 4)),
+    o = 40 + Math.floor((480 - S * q.length) / 2);
+  q.forEach((r, y) => r.forEach((v, x) => v && g.fillRect(o + x * S, o + y * S, S, S)));
+  const put = (t, y, size, lines, bold) => {
+    g.font = `${bold ? 700 : 600} ${size}px 'Barlow Semi Condensed', sans-serif`;
+    const rows = [''];
+    for (const w of t.split(/\s+/)) {
+      const n = (rows[rows.length - 1] + ' ' + w).trim();
+      if (g.measureText(n).width <= 410 || !rows[rows.length - 1]) rows[rows.length - 1] = n;
+      else rows.push(w);
+    }
+    rows.slice(0, lines).forEach((r) => {
+      g.fillText(r, 550, y, 410);
+      y += size * 1.1;
+    });
+    return y;
+  };
+  const y = put(m.name, 110, 62, 3, true);
+  if (m.tag) put(m.tag, y + 6, 42, 1);
+  g.fillRect(550, 388, 410, 4);
+  put('Hold the phone here.', 446, 44, 1, true);
+  put('Scan, record, save.', 500, 38, 1);
+}
+const labelFile = () =>
+  new Promise((ok) =>
+    $('label').toBlob((b) =>
+      ok(
+        new File([b], `label-${(M().tag || M().name).replace(/[^\p{L}\p{N}]+/gu, '-')}.png`, {
+          type: 'image/png',
+        }),
+      ),
+    ),
+  );
+$('labd').onclick = async () => {
+  const f = await labelFile();
+  give(f.name, f);
+};
+$('labs').onclick = async () => {
+  try {
+    await navigator.share({ files: [await labelFile()] });
+  } catch (e) {
+    if (e.name !== 'AbortError')
+      $('labn').textContent = 'The browser did not allow sharing. Save it instead.';
   }
 };
+$('labs').hidden = !navigator.canShare?.({ files: [new File(['a'], 'a.png', { type: 'image/png' })] });
+
+/* Opened from a label: select the machine, or add it the first time */
+function scanned() {
+  const p = new URLSearchParams(location.hash.slice(1)),
+    tag = (p.get('id') || '').trim().slice(0, 60),
+    name = (p.get('n') || tag).trim().slice(0, 60);
+  if (!name || busy) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  sync();
+  let m = tag
+    ? db.machines.find((q) => q.tag === tag) || db.machines.find((q) => !q.tag && q.name === name)
+    : db.machines.find((q) => q.name === name);
+  const fresh = !m;
+  if (fresh) db.machines.push((m = { id: 'm' + Date.now(), name, recs: [] }));
+  if (tag && !m.tag) m.tag = tag;
+  store();
+  cur = raw = null;
+  pick(m.id);
+  say(
+    fresh
+      ? 'New on this phone. Record it three times while it runs well.'
+      : 'Ready. Hold the phone at the label.',
+  );
+}
+addEventListener('hashchange', scanned);
+const refresh = () => {
+  if (busy || document.visibilityState !== 'visible') return;
+  sync();
+  render();
+};
+document.addEventListener('visibilitychange', refresh);
+addEventListener('storage', (e) => e.key === KEY && refresh());
 function give(name, blob) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -966,7 +1095,7 @@ $('pack').onclick = async () => {
       files = [],
       used = new Set(),
       rows = [
-        'machine,about,time,sensor,saved_as,notes,seconds,samples_per_second,level_db,vibration_rms,rhythm_1,rhythm_2,rhythm_3,tone_1_hz,tone_2_hz,tone_3_hz,file',
+        'machine_id,machine,about,time_utc,time_phone,sensor,saved_as,notes,seconds,samples_per_second,level_db,vibration_rms,rhythm_1,rhythm_2,rhythm_3,tone_1_hz,tone_2_hz,tone_3_hz,file',
       ];
     let kept = 0,
       all = 0;
@@ -987,8 +1116,10 @@ $('pack').onclick = async () => {
           snd = r.kind === 'sound';
         rows.push(
           [
+            m.tag || '',
             m.name,
             m.about || '',
+            new Date(r.t).toISOString().slice(0, 19) + 'Z',
             stamp(r.t),
             r.kind,
             r.tag,
@@ -1054,6 +1185,7 @@ $('imp').onchange = async (e) => {
           ),
       );
     if (!ok) throw 0;
+    sync();
     let n = 0;
     for (const m of d.machines)
       if (!db.machines.some((q) => q.id === m.id)) {
@@ -1081,6 +1213,7 @@ $('delm').onclick = () => {
   }
   delete b.dataset.sure;
   b.textContent = 'Remove this machine';
+  sync();
   for (const r of M().recs) if (r.raw) Sounds.remove(r.id).catch(() => {});
   unpack();
   db.machines = db.machines.filter((m) => m.id !== mid);
@@ -1089,6 +1222,7 @@ $('delm').onclick = () => {
 };
 if (M() === demo) mid = 'demo';
 pick(mid);
+scanned();
 const ro = new ResizeObserver(() => {
   if (!busy) render();
 });

@@ -1,11 +1,12 @@
 /* Keeps a copy of the page, so Rotor opens without a network */
-const CACHE = 'rotor-0.5.0';
+const CACHE = 'rotor-0.6.0';
 const FILES = [
   './',
   'style.css',
   'core.js',
   'ai.js',
   'pack.js',
+  'qr.js',
   'app.js',
   'icon.png',
   'manifest.webmanifest',
@@ -27,5 +28,9 @@ self.addEventListener('activate', (e) =>
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/v1/')) return;
-  e.respondWith(fetch(e.request).catch(async () => (await caches.match(e.request)) || Response.error()));
+  e.respondWith(
+    fetch(e.request).catch(
+      async () => (await caches.match(e.request, { ignoreSearch: true })) || Response.error(),
+    ),
+  );
 });

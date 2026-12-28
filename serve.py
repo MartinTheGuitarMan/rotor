@@ -16,7 +16,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PAGES = {"/", "/index.html", "/style.css", "/core.js", "/ai.js", "/pack.js", "/app.js", "/sw.js", "/icon.png",
+PAGES = {"/", "/index.html", "/style.css", "/core.js", "/ai.js", "/pack.js", "/qr.js", "/app.js", "/sw.js", "/icon.png",
          "/manifest.webmanifest"} | {"/fonts/" + f.name for f in (ROOT / "fonts").glob("*.woff2")}
 
 

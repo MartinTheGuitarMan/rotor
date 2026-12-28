@@ -111,11 +111,6 @@
               <button id="kS" aria-pressed="true">Sound</button
               ><button id="kV" aria-pressed="false">Vibration</button>
             </div>
-            <div class="seg" role="group" aria-label="Recording length">
-              <button data-s="10" aria-pressed="true">10 s</button
-              ><button data-s="20" aria-pressed="false">20 s</button
-              ><button data-s="30" aria-pressed="false">30 s</button>
-            </div>
           </div>
           <p id="msg" class="dim" role="status" aria-live="polite"></p>
           <p id="warn">Not for safety or critical decisions.</p>
@@ -126,170 +121,217 @@
         <h2 id="firsth" hidden>Check first</h2>
         <ul id="first" hidden></ul>
         <div id="noteb" hidden>
-          <label class="dim" for="note">Load and notes for this recording</label
-          ><input
+          <label class="dim" for="note">Load and notes</label>
+          <input
             type="text"
             id="note"
             list="notes"
             maxlength="200"
             autocomplete="off"
             placeholder="Such as: 75% load, pump 2 also running"
-          /><datalist id="notes"></datalist>
-          <label class="tick"
-            ><input type="checkbox" id="keep" checked /><span
-              >Keep the recording on this phone too. Voices nearby are recorded as well.</span
-            ></label
-          >
+          />
+          <datalist id="notes"></datalist>
         </div>
+        <div class="row"><button id="saveC">Save</button><button id="saveH">Save as healthy</button></div>
         <div class="row">
-          <button id="ask" hidden>Explain</button><button id="share" hidden>Ask an AI app</button
-          ><button id="saveH">Save as healthy</button><button id="saveC">Save as check</button>
+          <button id="ask" hidden>Explain</button><button id="share" hidden>Ask an AI app</button>
         </div>
         <div id="exp1" hidden>
           <h2>What could it be?</h2>
           <p id="ans" aria-live="polite"></p>
           <p class="dim" id="ansn"></p>
         </div>
-        <label id="aboutl" class="dim" for="about">About this machine, for the AI</label
-        ><input
-          type="text"
-          id="about"
-          maxlength="300"
-          placeholder="Such as: 4-stroke diesel, 2 cylinders, 1,500 rpm, no load"
-        />
-        <div class="read">
-          <div><span class="dim">Rhythm</span><b id="r1">–</b><span class="dim" id="r1s"></span></div>
-          <div><span class="dim">Strongest tone</span><b id="r2">–</b><span class="dim" id="r2s"></span></div>
-          <div><span class="dim">Level</span><b id="r3">–</b><span class="dim" id="r3s"></span></div>
-        </div>
       </section>
-      <details id="graphs">
-        <summary>Spectrum and difference from healthy</summary>
-        <canvas id="scale" role="img" aria-label="Spectrum of the current recording"></canvas
-        ><canvas id="diff" role="img" aria-label="Difference from normal in each frequency band"></canvas>
-        <p class="dim" id="diffcap"></p>
-      </details>
-      <details id="time">
-        <summary>Over time</summary>
-        <canvas id="lev" role="img" aria-label="Level over time"></canvas
-        ><canvas id="spg" role="img" aria-label="Spectrogram, low tones at the bottom"></canvas>
-        <p class="dim" id="timecap"></p>
-        <div id="lists" class="row dim" style="gap: 6px 18px"></div>
-      </details>
-      <details>
-        <summary>Files and reports</summary>
-        <div class="row">
-          <label class="file">Open sound file<input type="file" id="open" accept="audio/*,.wav" /></label
-          ><button id="wav">Save sound file</button><button id="copy">Copy report</button>
-        </div>
-        <div id="part" class="row" hidden style="margin-top: 10px">
-          <label for="from" class="dim">Analyze 30 s from <span id="fromv">0</span> s</label
-          ><input
-            type="range"
-            id="from"
-            min="0"
-            value="0"
-            step="1"
-            style="flex: 1 1 200px; min-height: 44px; accent-color: var(--brass)"
-          />
-        </div>
-      </details>
-      <details>
-        <summary>Saved recordings: <span id="logh"></span></summary>
-        <p class="dim" id="logp"></p>
-        <div class="row"><button id="pack">Pack all recordings</button></div>
-        <p id="packn" class="dim" role="status"></p>
-        <div id="packed" class="row" hidden>
-          <button id="packs">Share package</button><button id="packd">Save package</button>
-        </div>
-        <ul id="log"></ul>
-        <div class="row">
-          <button id="exp">Back up all machines</button
-          ><label class="file"
-            >Restore backup<input type="file" id="imp" accept=".json,application/json" /></label
-          ><button id="delm">Remove this machine</button>
-        </div>
-      </details>
-      <details>
-        <summary>AI, optional: <span id="aistate">not connected</span></summary>
-        <p class="dim">
-          The rules decide with or without it. A model only explains the result. It gets the numbers, the
-          machine's name and your notes, never the sound.
-        </p>
-        <p class="dim">
-          "Ask an AI app" needs no setup: it hands the question to an app on your phone. To get the answer on
-          this page, connect a server that speaks the OpenAI format, such as LM Studio, Ollama or
-          llama-server.
-        </p>
-        <form id="aiform" class="stack">
-          <label
-            >Address<input
-              type="text"
-              id="aiaddr"
-              required
-              placeholder="http://localhost:1234/v1"
-              autocapitalize="off"
-              autocorrect="off"
-              spellcheck="false"
-          /></label>
-          <label
-            >Model, or leave empty for the first one<input
-              type="text"
-              id="aimodel"
-              list="ailist"
-              autocapitalize="off"
-              autocorrect="off"
-              spellcheck="false" /></label
-          ><datalist id="ailist"></datalist>
-          <label
-            >Key, if the server wants one. It is not saved.<input
-              type="password"
-              id="aikey"
-              autocomplete="off"
-          /></label>
-          <div class="row">
-            <button>Connect</button><button type="button" id="aioff" hidden>Disconnect</button>
+      <details id="more">
+        <summary>More</summary>
+        <details>
+          <summary>Saved recordings</summary>
+          <p class="dim" id="logp"></p>
+          <div class="row"><button id="pack">Pack all recordings</button></div>
+          <p id="packn" class="dim" role="status"></p>
+          <div id="packed" class="row" hidden>
+            <button id="packs">Share package</button><button id="packd">Save package</button>
           </div>
-          <p id="ainote" class="dim" role="status"></p>
-        </form>
-      </details>
-      <details>
-        <summary>How to get a fair comparison</summary>
-        <p>
-          Same phone, same spot, same distance, same running speed and load. Take the case off. Save at least
-          3 healthy recordings, preferably 10 from different days, before you trust the verdict.
-        </p>
-        <p>
-          For vibration, hold the phone flat and firmly against a solid part of the housing. Keep fingers,
-          sleeves and phone away from moving parts. Don't strap a phone to a machine that shakes hard, since
-          that can damage the camera.
-        </p>
-      </details>
-      <details>
-        <summary>What it can't do</summary>
-        <p>
-          Rotor says that something changed, not what is broken. It is a screening tool, not a safety device.
-        </p>
-        <p>
-          Vibration in a browser is limited to about 60 readings a second, so nothing above roughly 30 Hz
-          (1,800 rpm) can be measured, and faster vibration can show up as a false slow one. Bearings and
-          gears need a real accelerometer.
-        </p>
-        <p>
-          Sound levels are relative to this phone, not calibrated decibels. Many phones hear little below 50
-          Hz.
-        </p>
-        <p>If you use an AI, its answer is a list of guesses to check, not a diagnosis.</p>
-        <p>
-          Everything is saved in this browser only, and nothing is sent unless you share it. A browser can
-          clear its storage, so pack your recordings now and then. A backup holds the numbers and notes, a
-          package holds the recordings too.
-        </p>
+          <ul id="log"></ul>
+          <div class="row">
+            <button id="exp">Back up numbers only</button>
+            <label class="file"
+              >Restore backup<input type="file" id="imp" accept=".json,application/json"
+            /></label>
+          </div>
+        </details>
+        <details>
+          <summary>This machine and its label</summary>
+          <p id="demom" class="dim">This is a made-up example. Tap New to add your own machine.</p>
+          <div id="mine" class="stack">
+            <label
+              >ID, the same as in your other systems<input
+                type="text"
+                id="tag"
+                maxlength="60"
+                autocapitalize="off"
+                autocorrect="off"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Such as: P-1234"
+            /></label>
+            <label
+              >About it, for the AI<input
+                type="text"
+                id="about"
+                maxlength="300"
+                placeholder="Such as: 4-stroke diesel, 2 cylinders, 1,500 rpm"
+            /></label>
+            <p class="dim">
+              Put the label where the phone should be held. Scanning it opens Rotor with this machine
+              selected.
+            </p>
+            <canvas
+              id="label"
+              width="1000"
+              height="560"
+              role="img"
+              aria-label="Label with a QR code for this machine"
+            ></canvas>
+            <p id="labn" class="dim" role="status"></p>
+            <div class="row">
+              <button id="labs">Share label</button><button id="labd">Save label</button
+              ><button id="delm">Remove this machine</button>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>Measurements</summary>
+          <div class="read">
+            <div><span class="dim">Rhythm</span><b id="r1">–</b><span class="dim" id="r1s"></span></div>
+            <div>
+              <span class="dim">Strongest tone</span><b id="r2">–</b><span class="dim" id="r2s"></span>
+            </div>
+            <div><span class="dim">Level</span><b id="r3">–</b><span class="dim" id="r3s"></span></div>
+          </div>
+          <div id="graphs">
+            <canvas id="scale" role="img" aria-label="Spectrum of the current recording"></canvas>
+            <canvas id="diff" role="img" aria-label="Difference from normal in each frequency band"></canvas>
+            <p class="dim" id="diffcap"></p>
+          </div>
+          <div id="time">
+            <canvas id="lev" role="img" aria-label="Level over time"></canvas>
+            <canvas id="spg" role="img" aria-label="Spectrogram, low tones at the bottom"></canvas>
+            <p class="dim" id="timecap"></p>
+            <div id="lists" class="row dim" style="gap: 6px 18px"></div>
+          </div>
+          <div class="row" style="margin-top: 12px">
+            <button id="copy">Copy report</button><button id="wav">Save sound file</button>
+            <label class="file">Open sound file<input type="file" id="open" accept="audio/*,.wav" /></label>
+          </div>
+          <div id="part" class="row" hidden style="margin-top: 10px">
+            <label for="from" class="dim">Analyze 30 s from <span id="fromv">0</span> s</label>
+            <input
+              type="range"
+              id="from"
+              min="0"
+              value="0"
+              step="1"
+              style="flex: 1 1 200px; min-height: 44px; accent-color: var(--brass)"
+            />
+          </div>
+        </details>
+        <details>
+          <summary>Settings</summary>
+          <p class="dim">Recording length</p>
+          <div class="seg" role="group" aria-label="Recording length">
+            <button data-s="10" aria-pressed="true">10 s</button
+            ><button data-s="20" aria-pressed="false">20 s</button
+            ><button data-s="30" aria-pressed="false">30 s</button>
+          </div>
+          <label class="tick"
+            ><input type="checkbox" id="keep" checked /><span
+              >Keep the recording itself on this phone, not just the numbers. Voices nearby are recorded as
+              well.</span
+            ></label
+          >
+          <h2>AI: <span id="aistate">not connected</span></h2>
+          <p class="dim">
+            The rules decide with or without it. A model only explains the result. It gets the numbers, the
+            machine's name and your notes, never the sound.
+          </p>
+          <p class="dim">
+            "Ask an AI app" needs no setup: it hands the question to an app on your phone. To get the answer
+            on this page, connect a server that speaks the OpenAI format, such as LM Studio, Ollama or
+            llama-server.
+          </p>
+          <form id="aiform" class="stack">
+            <label
+              >Address<input
+                type="text"
+                id="aiaddr"
+                required
+                placeholder="http://localhost:1234/v1"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+            /></label>
+            <label
+              >Model, or leave empty for the first one<input
+                type="text"
+                id="aimodel"
+                list="ailist"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false" /></label
+            ><datalist id="ailist"></datalist>
+            <label
+              >Key, if the server wants one. It is not saved.<input
+                type="password"
+                id="aikey"
+                autocomplete="off"
+            /></label>
+            <div class="row">
+              <button>Connect</button><button type="button" id="aioff" hidden>Disconnect</button>
+            </div>
+            <p id="ainote" class="dim" role="status"></p>
+          </form>
+        </details>
+        <details>
+          <summary>Help</summary>
+          <h2>How to get a fair comparison</h2>
+          <p>
+            Same phone, same spot, same distance, same running speed and load. Take the case off. Save at
+            least 3 healthy recordings, preferably 10 from different days, before you trust the verdict.
+          </p>
+          <p>
+            For vibration, hold the phone flat and firmly against a solid part of the housing. Keep fingers,
+            sleeves and phone away from moving parts. Don't strap a phone to a machine that shakes hard, since
+            that can damage the camera.
+          </p>
+
+          <h2>What it can't do</h2>
+          <p>
+            Rotor says that something changed, not what is broken. It is a screening tool, not a safety
+            device.
+          </p>
+          <p>
+            Vibration in a browser is limited to about 60 readings a second, so nothing above roughly 30 Hz
+            (1,800 rpm) can be measured, and faster vibration can show up as a false slow one. Bearings and
+            gears need a real accelerometer.
+          </p>
+          <p>
+            Sound levels are relative to this phone, not calibrated decibels. Many phones hear little below 50
+            Hz.
+          </p>
+          <p>If you use an AI, its answer is a list of guesses to check, not a diagnosis.</p>
+          <p>
+            Everything is saved in this browser only, and nothing is sent unless you share it. A browser can
+            clear its storage, so pack your recordings now and then. A backup holds the numbers and notes, a
+            package holds the recordings too.
+          </p>
+        </details>
       </details>
     </main>
     <script src="core.js"></script>
     <script src="ai.js"></script>
     <script src="pack.js"></script>
+    <script src="qr.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

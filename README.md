@@ -26,15 +26,23 @@ Then:
 2. Come back later and record again. Same phone, same spot, same speed and load. Write the load in the notes box, and what else was running.
 3. Green means nothing unusual was noticed, which is not proof that the machine is healthy. Amber means record again, red means go and look.
 
+## Put a label on the machine
+
+Under More, "This machine and its label", type the ID the machine has in your other systems and save the label. Print it and stick it where the phone should be held.
+
+Scan it with the phone's camera and Rotor opens with that machine selected. Then it is record, note the load, save. A phone that hasn't seen the machine before adds it by itself.
+
+Each browser keeps its own recordings, so always open Rotor in the same one. On an iPhone, a copy on the home screen counts as a separate browser.
+
 ## Take the recordings with you
 
-Under "Saved recordings", tap **Pack all recordings**. You get one zip file to share or save:
+Under More, "Saved recordings", tap **Pack all recordings**. You get one zip file to share or save:
 
-- `recordings.csv`: every recording with time, notes, verdict and measurements. Opens in Excel.
+- `recordings.csv`: every recording with machine ID, time in UTC, notes, verdict and measurements. Opens in Excel, and can be matched with other data by ID and time.
 - `recordings/`: the sounds as wav, vibration as csv.
 - `rotor-backup.json`: numbers and notes, to restore in Rotor on another phone.
 
-Ten seconds of sound is about 1 MB. Untick "Keep the recording" when you save if you only want the numbers.
+Ten seconds of sound is about 1 MB. You can turn that off under Settings if you only want the numbers.
 
 ## AI, if you want it
 
@@ -89,6 +97,7 @@ Run the same exam yourself with `node bench/bench.js`, and the small tests with 
 | `app.js` | The page. Your own know-how goes in `hints()`. |
 | `ai.js` | The plug for the model, and the question it gets. |
 | `pack.js` | Keeps the recordings on the phone and packs them. |
+| `qr.js` | Makes the QR code on the label. |
 | `serve.py` | Local server with a model behind it. |
 | `bench/` | The exam. Run it before and after you change a rule. |
 
