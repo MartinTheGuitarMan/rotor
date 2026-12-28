@@ -511,3 +511,66 @@ details[open] {
     margin: 0 auto;
   }
 }
+
+.steps {
+  list-style: none;
+  counter-reset: s;
+  margin: 4px 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.steps li {
+  counter-increment: s;
+  position: relative;
+  padding-left: 48px;
+  min-height: 34px;
+}
+.steps li::before {
+  content: counter(s);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--brass);
+  color: var(--deep);
+  font:
+    700 19px/34px 'Barlow Semi Condensed',
+    sans-serif;
+  text-align: center;
+}
+.steps b {
+  display: block;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.steps span {
+  display: block;
+  max-width: 62ch;
+}
+.steps .lampkey {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+}
+.lampkey i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.lampkey [data-on='in'] {
+  background: #35b277;
+}
+.lampkey [data-on='edge'] {
+  background: #e2a52b;
+}
+.lampkey [data-on='out'] {
+  background: #ff5a3c;
+}
+#how details {
+  margin-left: 14px;
+}

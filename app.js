@@ -470,6 +470,9 @@ function render() {
   );
   $('saveH').hidden = $('saveC').hidden = $('mine').hidden = m === demo;
   $('demom').hidden = m !== demo;
+  /* The guide is for newcomers, so it sits high up until there is a machine */
+  const spot = m === demo ? $('check') : $('more');
+  if ($('how').nextElementSibling !== spot) spot.before($('how'));
   if (document.activeElement !== $('tag')) $('tag').value = m.tag || '';
   /* Until there are three healthy ones, that is the button to press */
   $('check').dataset.next =
