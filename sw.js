@@ -1,5 +1,5 @@
 /* Keeps a copy of the page, so Rotor opens without a network */
-const CACHE = 'rotor-0.6.0';
+const CACHE = 'rotor-0.6.1';
 const FILES = [
   './',
   'style.css',

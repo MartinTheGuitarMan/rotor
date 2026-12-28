@@ -28,9 +28,11 @@ Then:
 
 ## Put a label on the machine
 
-Under More, "This machine and its label", type the ID the machine has in your other systems and save the label. Print it and stick it where the phone should be held.
+Under More, "This machine and its label", save the label. Print it and stick it where the phone should be held.
 
 Scan it with the phone's camera and Rotor opens with that machine selected. Then it is record, note the load, save. A phone that hasn't seen the machine before adds it by itself.
+
+At work, you can also give the machine the ID it has in your other systems. It is optional, and follows along on the label and in the exported table.
 
 Each browser keeps its own recordings, so always open Rotor in the same one. On an iPhone, a copy on the home screen counts as a separate browser.
 

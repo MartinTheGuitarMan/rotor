@@ -26,7 +26,7 @@
           type="text"
           id="newname"
           maxlength="60"
-          placeholder="Name, such as Workshop grinder"
+          placeholder="Name, such as Kitchen fan"
           aria-label="Name of the new machine"
           style="flex: 1 1 200px"
         /><button>Add</button>
@@ -121,14 +121,14 @@
         <h2 id="firsth" hidden>Check first</h2>
         <ul id="first" hidden></ul>
         <div id="noteb" hidden>
-          <label class="dim" for="note">Load and notes</label>
+          <label class="dim" for="note">Notes, such as speed or load</label>
           <input
             type="text"
             id="note"
             list="notes"
             maxlength="200"
             autocomplete="off"
-            placeholder="Such as: 75% load, pump 2 also running"
+            placeholder="Such as: speed 2, window open"
           />
           <datalist id="notes"></datalist>
         </div>
@@ -165,22 +165,11 @@
           <p id="demom" class="dim">This is a made-up example. Tap New to add your own machine.</p>
           <div id="mine" class="stack">
             <label
-              >ID, the same as in your other systems<input
-                type="text"
-                id="tag"
-                maxlength="60"
-                autocapitalize="off"
-                autocorrect="off"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="Such as: P-1234"
-            /></label>
-            <label
               >About it, for the AI<input
                 type="text"
                 id="about"
                 maxlength="300"
-                placeholder="Such as: 4-stroke diesel, 2 cylinders, 1,500 rpm"
+                placeholder="Such as: ceiling fan, 3 speeds, 10 years old"
             /></label>
             <p class="dim">
               Put the label where the phone should be held. Scanning it opens Rotor with this machine
@@ -198,6 +187,23 @@
               <button id="labs">Share label</button><button id="labd">Save label</button
               ><button id="delm">Remove this machine</button>
             </div>
+            <details>
+              <summary>Match with other systems, optional</summary>
+              <label
+                >ID<input
+                  type="text"
+                  id="tag"
+                  maxlength="60"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  autocomplete="off"
+                  spellcheck="false"
+              /></label>
+              <p class="dim">
+                Only useful at work, if the machine has a number in another system. It goes on the label and
+                in the exported table.
+              </p>
+            </details>
           </div>
         </details>
         <details>
