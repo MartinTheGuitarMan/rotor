@@ -1,6 +1,6 @@
 /*
  * The page: recording, drawing, saving. The measuring and the verdict are in
- * core.js, the optional model is in ai.js.
+ * core.js, the optional model is in ai.js, files and packing in pack.js.
  */
 const $ = (i) => document.getElementById(i),
   css = (v) => {
@@ -437,13 +437,17 @@ function render() {
         s = document.createElement('span');
       s.textContent =
         `${new Date(r.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${r.kind} · ${r.tag === 'healthy' ? 'healthy' : r.tag}` +
-        (r.rhythm[0] ? ` · ${n1(r.rhythm[0].f, 2)}/s` : '');
+        (r.rhythm[0] ? ` · ${n1(r.rhythm[0].f, 2)}/s` : '') +
+        (r.note ? ` · ${r.note}` : '') +
+        (r.raw ? ' · recording kept' : '');
       li.append(s);
       if (m !== demo) {
         const b = document.createElement('button');
         b.textContent = 'Remove';
         b.onclick = () => {
           m.recs = m.recs.filter((q) => q !== r);
+          if (r.raw) Sounds.remove(r.id).catch(() => {});
+          unpack();
           store();
           render();
         };
@@ -451,6 +455,10 @@ function render() {
       }
       $('log').append(li);
     });
+  $('noteb').hidden = m === demo || !cur || cur.saved;
+  $('notes').replaceChildren(
+    ...[...new Set(m.recs.map((r) => r.note).filter(Boolean))].slice(-8).map((t) => new Option(t, t)),
+  );
   $('delm').hidden = m === demo;
 }
 function take(chans, fs, k, note, isSim) {
@@ -679,7 +687,10 @@ $('from').onchange = cut;
 $('from').oninput = () => ($('fromv').textContent = $('from').value);
 const pick = (id) => {
   ctl?.abort();
-  if (id !== mid && cur) cur.answer = null;
+  if (id !== mid) {
+    if (cur) cur.answer = null;
+    $('note').value = '';
+  }
   mid = id;
   try {
     localStorage.setItem(KEY + '.sel', id);
@@ -721,8 +732,12 @@ $('newform').onsubmit = (e) => {
   pick(m.id);
   say('Added. Record it while it runs well, and save as healthy.');
 };
-const save = (tag) => {
-  const { sim: _, saved: __, answer: ___, ...r } = cur;
+const save = async (tag) => {
+  const { sim: _, saved: __, answer: ___, ...r } = cur,
+    { chans, fs } = raw,
+    keep = $('keep').checked;
+  r.id = 'r' + Date.now();
+  if ($('note').value.trim()) r.note = $('note').value.trim();
   r.curve = r.curve.map((v) => +v.toFixed(1));
   r.t = Date.now();
   if (tag !== 'healthy') {
@@ -733,10 +748,29 @@ const save = (tag) => {
   M().recs.push(r);
   const ok = store();
   cur.saved = true;
-  const was = cur;
+  cur.note = r.note;
+  $('note').value = '';
+  unpack();
   render();
-  if (ok) say('Saved.');
-  cur = was;
+  if (!ok) return;
+  say('Saved.');
+  if (!keep) return;
+  try {
+    await Sounds.put(r.id, r.kind === 'sound' ? wavFile(chans[0], fs) : motionFile(chans, fs));
+    r.raw = true;
+    store();
+    render();
+  } catch {
+    say('Saved the numbers, but this browser had no room for the recording itself.');
+  }
+};
+try {
+  $('keep').checked = localStorage.getItem(KEY + '.keep') !== 'no';
+} catch {}
+$('keep').onchange = () => {
+  try {
+    localStorage.setItem(KEY + '.keep', $('keep').checked ? 'yes' : 'no');
+  } catch {}
 };
 $('saveH').onclick = () => {
   const c = compare(cur, healthy());
@@ -755,10 +789,19 @@ $('saveH').onclick = () => {
 };
 $('saveC').onclick = () => save('check');
 const report = () => {
-  const c = compare(cur, healthy());
+  const c = compare(cur, healthy()),
+    was = [
+      ...new Set(
+        healthy()
+          .filter((r) => r.kind === cur.kind && r.note)
+          .map((r) => r.note),
+      ),
+    ].slice(-5);
   return [
     `Machine: ${M().name}`,
     ...(M().about ? [`About it: ${M().about}`] : []),
+    ...(cur.note || $('note').value.trim() ? [`Notes now: ${cur.note || $('note').value.trim()}`] : []),
+    ...(was.length ? [`Notes on the healthy ones: ${was.join('; ')}`] : []),
     `Measured: ${new Date(cur.t).toLocaleString('en-GB')}, ${cur.kind}, ${n1(cur.dur)} s, ${cur.fs} samples per second`,
     `Level: ${kind_(cur) ? n1(cur.level) + ' dB relative to full scale (not calibrated)' : n1(cur.rms, 3) + ' m/s2 rms'}`,
     `Rhythm, strongest first (per second): ${cur.rhythm.map((q) => n1(q.f, 2)).join(', ')}`,
@@ -900,25 +943,96 @@ function give(name, blob) {
   a.click();
   say('Saved ' + name);
 }
-$('wav').onclick = () => {
-  const x = raw.chans[0],
-    b = new DataView(new ArrayBuffer(44 + x.length * 2)),
-    s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
-  s(0, 'RIFF');
-  b.setUint32(4, 36 + x.length * 2, true);
-  s(8, 'WAVEfmt ');
-  b.setUint32(16, 16, true);
-  b.setUint16(20, 1, true);
-  b.setUint16(22, 1, true);
-  b.setUint32(24, raw.fs, true);
-  b.setUint32(28, raw.fs * 2, true);
-  b.setUint16(32, 2, true);
-  b.setUint16(34, 16, true);
-  s(36, 'data');
-  b.setUint32(40, x.length * 2, true);
-  x.forEach((v, i) => b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
-  give('rotor-recording.wav', new Blob([b], { type: 'audio/wav' }));
+$('wav').onclick = () =>
+  give('rotor-recording.wav', new Blob([wavFile(raw.chans[0], raw.fs)], { type: 'audio/wav' }));
+
+/* Pack every machine: a table, a backup and the kept recordings */
+const two = (v) => String(v).padStart(2, '0'),
+  stamp = (t) => {
+    const d = new Date(t);
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+  };
+let packed = null;
+const unpack = () => {
+  packed = null;
+  $('packed').hidden = true;
 };
+$('pack').onclick = async () => {
+  unpack();
+  $('pack').disabled = true;
+  $('packn').textContent = 'Packing';
+  try {
+    const now = Date.now(),
+      files = [],
+      used = new Set(),
+      rows = [
+        'machine,about,time,sensor,saved_as,notes,seconds,samples_per_second,level_db,vibration_rms,rhythm_1,rhythm_2,rhythm_3,tone_1_hz,tone_2_hz,tone_3_hz,file',
+      ];
+    let kept = 0,
+      all = 0;
+    for (const m of db.machines)
+      for (const r of m.recs) {
+        all++;
+        const data = r.id && r.raw ? await Sounds.get(r.id) : null;
+        let name = '';
+        if (data) {
+          const base = `recordings/${m.name.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)}_${stamp(r.t).replace(/[: ]/g, '-')}`,
+            ext = r.kind === 'sound' ? '.wav' : '.csv';
+          for (let k = 1; !name || used.has(name); k++) name = base + (k > 1 ? '_' + k : '') + ext;
+          used.add(name);
+          files.push({ name, data, t: r.t });
+          kept++;
+        }
+        const top = (l) => [0, 1, 2].map((k) => (l[k] ? +l[k].f.toFixed(3) : null)),
+          snd = r.kind === 'sound';
+        rows.push(
+          [
+            m.name,
+            m.about || '',
+            stamp(r.t),
+            r.kind,
+            r.tag,
+            r.note || '',
+            +r.dur.toFixed(1),
+            Math.round(r.fs),
+            snd ? +r.level.toFixed(1) : null,
+            snd ? null : +r.rms.toFixed(4),
+            ...top(r.rhythm),
+            ...top(r.tones),
+            name,
+          ]
+            .map(cell)
+            .join(),
+        );
+      }
+    if (!all) throw Error('Nothing saved yet. Add a machine and save a recording first.');
+    const text = (t) => new TextEncoder().encode(t);
+    files.unshift(
+      { name: 'recordings.csv', data: text('\ufeff' + rows.join('\r\n') + '\r\n'), t: now },
+      { name: 'rotor-backup.json', data: text(JSON.stringify(db)), t: now },
+    );
+    packed = new File([zipFile(files)], `rotor-${stamp(now).slice(0, 16).replace(/[: ]/g, '-')}.zip`, {
+      type: 'application/zip',
+    });
+    $('packn').textContent =
+      `${all} recording${all === 1 ? '' : 's'}, ${kept} with the original file, ${n1(packed.size / 1e6)} MB. Nothing is sent until you choose where.`;
+    $('packed').hidden = false;
+    $('packs').hidden = !navigator.canShare?.({ files: [packed] });
+  } catch (e) {
+    $('packn').textContent = e.message || 'Could not pack the recordings.';
+  } finally {
+    $('pack').disabled = false;
+  }
+};
+$('packs').onclick = async () => {
+  try {
+    await navigator.share({ files: [packed] });
+  } catch (e) {
+    if (e.name !== 'AbortError')
+      $('packn').textContent = 'The browser did not allow sharing. Save it instead.';
+  }
+};
+$('packd').onclick = () => give(packed.name, packed);
 $('exp').onclick = () =>
   give('rotor-backup.json', new Blob([JSON.stringify(db)], { type: 'application/json' }));
 $('imp').onchange = async (e) => {
@@ -943,6 +1057,7 @@ $('imp').onchange = async (e) => {
     let n = 0;
     for (const m of d.machines)
       if (!db.machines.some((q) => q.id === m.id)) {
+        m.recs.forEach((r) => delete r.raw); // a backup has no recordings in it
         db.machines.push(m);
         n++;
       }
@@ -966,6 +1081,8 @@ $('delm').onclick = () => {
   }
   delete b.dataset.sure;
   b.textContent = 'Remove this machine';
+  for (const r of M().recs) if (r.raw) Sounds.remove(r.id).catch(() => {});
+  unpack();
   db.machines = db.machines.filter((m) => m.id !== mid);
   store();
   pick('demo');

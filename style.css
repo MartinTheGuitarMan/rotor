@@ -449,6 +449,25 @@ details[open] {
   font-size: 15px;
   color: var(--dim);
 }
+#noteb {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.tick {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--dim);
+}
+.tick input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--brass);
+}
 #warn {
   margin: 0;
   padding: 10px 12px;

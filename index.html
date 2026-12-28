@@ -118,15 +118,29 @@
             </div>
           </div>
           <p id="msg" class="dim" role="status" aria-live="polite"></p>
-          <p id="warn">
-            Not for safety or critical decisions.
-          </p>
+          <p id="warn">Not for safety or critical decisions.</p>
         </div>
       </section>
       <section id="check">
         <ul id="why"></ul>
         <h2 id="firsth" hidden>Check first</h2>
         <ul id="first" hidden></ul>
+        <div id="noteb" hidden>
+          <label class="dim" for="note">Load and notes for this recording</label
+          ><input
+            type="text"
+            id="note"
+            list="notes"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="Such as: 75% load, pump 2 also running"
+          /><datalist id="notes"></datalist>
+          <label class="tick"
+            ><input type="checkbox" id="keep" checked /><span
+              >Keep the recording on this phone too. Voices nearby are recorded as well.</span
+            ></label
+          >
+        </div>
         <div class="row">
           <button id="ask" hidden>Explain</button><button id="share" hidden>Ask an AI app</button
           ><button id="saveH">Save as healthy</button><button id="saveC">Save as check</button>
@@ -183,6 +197,11 @@
       <details>
         <summary>Saved recordings: <span id="logh"></span></summary>
         <p class="dim" id="logp"></p>
+        <div class="row"><button id="pack">Pack all recordings</button></div>
+        <p id="packn" class="dim" role="status"></p>
+        <div id="packed" class="row" hidden>
+          <button id="packs">Share package</button><button id="packd">Save package</button>
+        </div>
         <ul id="log"></ul>
         <div class="row">
           <button id="exp">Back up all machines</button
@@ -195,7 +214,7 @@
         <summary>AI, optional: <span id="aistate">not connected</span></summary>
         <p class="dim">
           The rules decide with or without it. A model only explains the result. It gets the numbers, the
-          machine's name and your note, never the sound.
+          machine's name and your notes, never the sound.
         </p>
         <p class="dim">
           "Ask an AI app" needs no setup: it hands the question to an app on your phone. To get the answer on
@@ -262,13 +281,15 @@
         </p>
         <p>If you use an AI, its answer is a list of guesses to check, not a diagnosis.</p>
         <p>
-          Only numbers are saved, in this browser. The sound itself is dropped unless you save the file. A
-          browser can clear its storage, so make backups.
+          Everything is saved in this browser only, and nothing is sent unless you share it. A browser can
+          clear its storage, so pack your recordings now and then. A backup holds the numbers and notes, a
+          package holds the recordings too.
         </p>
       </details>
     </main>
     <script src="core.js"></script>
     <script src="ai.js"></script>
+    <script src="pack.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

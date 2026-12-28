@@ -6,7 +6,7 @@ Hold your phone next to a machine for ten seconds. Rotor tells you if it still s
 
 It records sound with the microphone, or vibration with the motion sensor, and compares it with earlier recordings of the same machine when it was healthy. Fixed rules decide. If you want, an AI explains the result.
 
-No account, no installation, no libraries. The sound never leaves the phone.
+No account, no installation, no libraries. The sound stays on the phone until you share it yourself.
 
 ## Try it
 
@@ -23,8 +23,18 @@ It keeps working offline after the first visit.
 Then:
 
 1. Add a machine and record it while it runs well. Save at least 3 healthy recordings. 10 from different days is better.
-2. Come back later and record again. Same phone, same spot, same speed and load.
+2. Come back later and record again. Same phone, same spot, same speed and load. Write the load in the notes box, and what else was running.
 3. Green means nothing unusual was noticed, which is not proof that the machine is healthy. Amber means record again, red means go and look.
+
+## Take the recordings with you
+
+Under "Saved recordings", tap **Pack all recordings**. You get one zip file to share or save:
+
+- `recordings.csv`: every recording with time, notes, verdict and measurements. Opens in Excel.
+- `recordings/`: the sounds as wav, vibration as csv.
+- `rotor-backup.json`: numbers and notes, to restore in Rotor on another phone.
+
+Ten seconds of sound is about 1 MB. Untick "Keep the recording" when you save if you only want the numbers.
 
 ## AI, if you want it
 
@@ -41,7 +51,7 @@ python3 serve.py --ai http://localhost:1234/v1
 
 Open http://localhost:8000 and the page finds the model by itself. Python is all you need. To reach it from your phone you need https in front, for example with `tailscale serve 8000`.
 
-The model gets the numbers, the machine's name and your note about it. It never gets the sound, and it never changes the verdict.
+The model gets the numbers, the machine's name and your notes. It never gets the sound, and it never changes the verdict.
 
 ## How well does it work?
 
@@ -69,7 +79,7 @@ Run the same exam yourself with `node bench/bench.js`, and the small tests with 
 - It says that something changed, not what is broken. It is a screening tool, not a safety device. Don't use it for safety or critical decisions.
 - Phone vibration is limited to about 60 readings a second, so nothing above roughly 30 Hz (1,800 rpm). Bearings and gears need a real accelerometer.
 - Sound levels are not calibrated decibels.
-- Recordings are kept as numbers in your browser, which can clear its storage. Make backups.
+- Everything is kept in your browser, which can clear its storage. Pack your recordings now and then.
 
 ## Change it
 
@@ -78,6 +88,7 @@ Run the same exam yourself with `node bench/bench.js`, and the small tests with 
 | `core.js` | Measuring and the verdict. The rules are explained at the top. |
 | `app.js` | The page. Your own know-how goes in `hints()`. |
 | `ai.js` | The plug for the model, and the question it gets. |
+| `pack.js` | Keeps the recordings on the phone and packs them. |
 | `serve.py` | Local server with a model behind it. |
 | `bench/` | The exam. Run it before and after you change a rule. |
 

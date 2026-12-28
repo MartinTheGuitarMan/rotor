@@ -2,7 +2,7 @@
  * The AI plug. Rotor works without it.
  *
  * The rules in core.js decide, the model only explains. It gets the numbers,
- * the machine's name and your note about it. It never gets the sound.
+ * the machine's name and your notes. It never gets the sound.
  *
  * Any server that speaks the OpenAI chat format will do: LM Studio, Ollama,
  * llama-server, vLLM or a cloud service.
