@@ -6,7 +6,7 @@ Hold your phone next to a machine for ten seconds. Rotor tells you if it still s
 
 It records sound with the microphone, or vibration with the motion sensor, and compares it with earlier recordings of the same machine when it was healthy. Fixed rules decide. If you want, an AI explains the result.
 
-No account, no installation, no libraries. The sound stays on the phone until you share it yourself.
+No account, no installation. The sound stays on the phone until you share it yourself.
 
 ## Try it
 
@@ -22,7 +22,7 @@ It keeps working offline after the first visit.
 
 Then:
 
-1. Add a machine and record it while it runs well. Save at least 3 healthy recordings. 10 from different days is better.
+1. Tap New, then type a name or scan a QR code. Record the machine while it runs well. Save at least 3 healthy recordings. 10 from different days is better.
 2. Come back later and record again. Same phone, same spot, same speed and load. Write the load in the notes box, and what else was running.
 3. Green means nothing unusual was noticed, which is not proof that the machine is healthy. Amber means record again, red means go and look.
 
@@ -30,7 +30,9 @@ Then:
 
 Under More, "This machine and its label", save the label. Print it and stick it where the phone should be held.
 
-Scan it with the phone's camera and Rotor opens with that machine selected. Then it is record, note the load, save. A phone that hasn't seen the machine before adds it by itself.
+Scan it with the phone's camera, or with New, "Scan a QR code" inside Rotor, and that machine is selected. Then it is record, note the load, save. A phone that hasn't seen the machine before adds it by itself.
+
+If the machine already has a QR code from somebody else, scan that one inside Rotor and give the machine a name. Rotor knows it next time, on that phone.
 
 At work, you can also give the machine the ID it has in your other systems. It is optional, and follows along on the label and in the exported table.
 
@@ -100,6 +102,7 @@ Run the same exam yourself with `node bench/bench.js`, and the small tests with 
 | `ai.js` | The plug for the model, and the question it gets. |
 | `pack.js` | Keeps the recordings on the phone and packs them. |
 | `qr.js` | Makes the QR code on the label. |
+| `scan.js` | Reads QR codes with the camera. |
 | `serve.py` | Local server with a model behind it. |
 | `bench/` | The exam. Run it before and after you change a rule. |
 
@@ -112,5 +115,7 @@ Idea and direction by Martin Johansson. Code written with Claude.
 The recordings in `bench/` are cut from the sound in [DG-VAF](https://doi.org/10.5281/zenodo.25487279) by Mahdi Goodarzi, Abdollah Abbasi, Mohammad Asgari and Mahdieh Haddadi, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cut into ten-second clips and stored as 16-bit numbers.
 
 The fonts are Barlow and Barlow Semi Condensed, under the SIL Open Font License (`fonts/OFL.txt`).
+
+QR codes are read with [jsQR](https://github.com/cozmo/jsQR), under the Apache License 2.0 (`vendor/jsQR-LICENSE.txt`).
 
 Everything else is under the MIT license.

@@ -1,5 +1,5 @@
 /* Keeps a copy of the page, so Rotor opens without a network */
-const CACHE = 'rotor-0.6.2';
+const CACHE = 'rotor-0.7.0';
 const FILES = [
   './',
   'style.css',
@@ -7,6 +7,8 @@ const FILES = [
   'ai.js',
   'pack.js',
   'qr.js',
+  'scan.js',
+  'vendor/jsqr.js',
   'app.js',
   'icon.png',
   'manifest.webmanifest',

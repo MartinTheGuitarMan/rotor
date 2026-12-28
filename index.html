@@ -29,7 +29,9 @@
           placeholder="Name, such as Kitchen fan"
           aria-label="Name of the new machine"
           style="flex: 1 1 200px"
-        /><button>Add</button>
+        /><button>Add</button><button type="button" id="scan">Scan a QR code</button>
+        <p id="scann" class="dim" role="status"></p>
+        <video id="cam" playsinline muted hidden aria-label="Camera"></video>
       </form>
       <section id="console" aria-label="Instrument">
         <svg id="dial" viewBox="0 0 360 360" aria-hidden="true">
@@ -147,7 +149,7 @@
         <ol class="steps">
           <li>
             <b>Pick something that hums</b
-            ><span>A fan, a fridge, a pump. Tap New and give it a name. "Kitchen fan" is perfect.</span>
+            ><span>A fan, a fridge, a pump. Tap New, then type a name or scan a QR code. "Kitchen fan" is perfect.</span>
           </li>
           <li>
             <b>Teach Rotor what healthy sounds like</b
@@ -355,10 +357,14 @@
         </details>
       </details>
     </main>
+    <nav id="bar" aria-label="Help and more">
+      <button data-go="how">How to?</button><button data-go="more">More</button>
+    </nav>
     <script src="core.js"></script>
     <script src="ai.js"></script>
     <script src="pack.js"></script>
     <script src="qr.js"></script>
+    <script src="scan.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

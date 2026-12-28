@@ -727,10 +727,66 @@ const pick = (id) => {
   } else render();
 };
 $('machine').onchange = (e) => pick(e.target.value);
+/* Two ways in: type a name, or scan a QR code */
+let camCtl, newCode;
+const endScan = () => {
+  camCtl?.abort();
+  camCtl = null;
+  $('cam').hidden = true;
+  $('scan').textContent = 'Scan a QR code';
+};
 $('add').onclick = () => {
+  endScan();
+  newCode = null;
+  $('scann').textContent = '';
   $('newform').hidden = !$('newform').hidden;
+};
+$('scan').onclick = async () => {
+  if (camCtl) return endScan();
+  ctl?.abort();
+  newCode = null;
+  const me = (camCtl = new AbortController());
+  $('cam').hidden = false;
+  $('scan').textContent = 'Stop the camera';
+  $('scann').textContent = 'Point the camera at the code.';
+  let text;
+  try {
+    text = await scanQR($('cam'), me.signal);
+  } catch (e) {
+    if (camCtl === me) {
+      endScan();
+      $('scann').textContent = e.message || 'Could not start the camera.';
+    }
+    return;
+  }
+  if (camCtl !== me) return;
+  endScan();
+  $('scann').textContent = '';
+  if (!text) return;
+  const l = readLabel(text);
+  if (l) {
+    $('newform').hidden = true;
+    return openMachine(l.id, l.name);
+  }
+  /* Somebody else's code, already on the machine: recognize it, or ask for a name once */
+  sync();
+  const m = db.machines.find((q) => q.code === text || q.tag === text);
+  if (m) {
+    $('newform').hidden = true;
+    cur = raw = null;
+    pick(m.id);
+    return say('Ready. Hold the phone at the same spot as before.');
+  }
+  newCode = text;
+  $('scann').textContent = 'Got the code. Now give the machine a name, and Rotor will know it next time.';
   $('newname').focus();
 };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && camCtl) {
+    endScan();
+    $('scann').textContent = '';
+  }
+});
 try {
   $('newname').value = localStorage.getItem(KEY + '.draft') || '';
 } catch {}
@@ -745,8 +801,13 @@ $('newform').onsubmit = (e) => {
   if (!n) return;
   ctl?.abort();
   sync();
-  const m = { id: 'm' + Date.now(), name: n, recs: [] };
-  db.machines.push(m);
+  endScan();
+  const had = newCode && db.machines.find((q) => q.name === n && !q.code),
+    m = had || { id: 'm' + Date.now(), name: n, recs: [] };
+  if (!had) db.machines.push(m);
+  if (newCode) m.code = newCode;
+  newCode = null;
+  $('scann').textContent = '';
   store();
   $('newname').value = '';
   try {
@@ -754,7 +815,7 @@ $('newform').onsubmit = (e) => {
   } catch {}
   $('newform').hidden = true;
   pick(m.id);
-  say('Added. Record it while it runs well, and save as healthy.');
+  say(had ? 'The code now belongs to this machine.' : 'Added. Record it while it runs well, and save as healthy.');
 };
 const save = async (tag) => {
   sync();
@@ -1044,6 +1105,12 @@ function scanned() {
     name = (p.get('n') || tag).trim().slice(0, 60);
   if (!name || busy) return;
   history.replaceState(null, '', location.pathname + location.search);
+  openMachine(tag, name);
+}
+function openMachine(id, n) {
+  const tag = id.trim().slice(0, 60),
+    name = n.trim().slice(0, 60);
+  if (!name) return;
   sync();
   let m = tag
     ? db.machines.find((q) => q.tag === tag) || db.machines.find((q) => !q.tag && q.name === name)
@@ -1242,4 +1309,11 @@ document.fonts?.ready.then(() => {
   if (!busy) render();
 });
 
+for (const b of document.querySelectorAll('#bar button'))
+  b.onclick = () => {
+    const d = $(b.dataset.go);
+    d.open = true;
+    d.scrollIntoView();
+    d.querySelector('summary').focus({ preventScroll: true });
+  };
 if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('sw.js').catch(() => {});
